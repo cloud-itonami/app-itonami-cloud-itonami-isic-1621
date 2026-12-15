@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-1621
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.veneerpanelplantoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-1621")
+  (:iri-base "https://itonami.cloud/ns/veneer-panel-plant-operations#")
+
+  (class :veneer-panel-plant-operations/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:veneer-panel-plant-operations/DomainGovernedArtifact])
+    (:primary-key :veneer-panel-plant-operations/batchId)
+    (:required [:veneer-panel-plant-operations/batchId :veneer-panel-plant-operations/panelGrade :veneer-panel-plant-operations/thicknessMm :veneer-panel-plant-operations/volumeCubicM :veneer-panel-plant-operations/outputQualityScore :veneer-panel-plant-operations/logTimestamp :veneer-panel-plant-operations/isApproved :veneer-panel-plant-operations/orderId :veneer-panel-plant-operations/entryId])
+    (:invariant "A ProductionBatch must carry a non-null panelGrade and thicknessMm > 0 at creation time; outputQualityScore must be in [0.0, 1.0].")
+    (:meaning "governed-artifact"))
+
+  (class :veneer-panel-plant-operations/EquipmentAsset
+    (:extends [:kotoba/Resource])
+    (:implements [:veneer-panel-plant-operations/DomainGovernedArtifact])
+    (:primary-key :veneer-panel-plant-operations/assetId)
+    (:required [:veneer-panel-plant-operations/assetId :veneer-panel-plant-operations/machineType :veneer-panel-plant-operations/installDate :veneer-panel-plant-operations/operationalHours :veneer-panel-plant-operations/isOperational :veneer-panel-plant-operations/lastMaintenanceDate :veneer-panel-plant-operations/batchId :veneer-panel-plant-operations/scheduleId :veneer-panel-plant-operations/concernId])
+    (:invariant "An EquipmentAsset must have a valid machineType from the enum {veneer-lathe, hot-press, glue-spreader, sander, dryer} and operationalHours >")
+    (:meaning "governed-artifact"))
+
+  (class :veneer-panel-plant-operations/MaintenanceSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:veneer-panel-plant-operations/DomainGovernedArtifact])
+    (:primary-key :veneer-panel-plant-operations/scheduleId)
+    (:required [:veneer-panel-plant-operations/scheduleId :veneer-panel-plant-operations/scheduledStart :veneer-panel-plant-operations/scheduledEnd :veneer-panel-plant-operations/scopeDescription :veneer-panel-plant-operations/estimatedDowntimeHours :veneer-panel-plant-operations/isConfirmed])
+    (:invariant "A MaintenanceSchedule must have scheduledEnd > scheduledStart and estimatedDowntimeHours >= 0; isConfirmed cannot transition from false to t")
+    (:meaning "governed-artifact"))
+
+  (class :veneer-panel-plant-operations/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:veneer-panel-plant-operations/DomainGovernedArtifact])
+    (:primary-key :veneer-panel-plant-operations/concernId)
+    (:required [:veneer-panel-plant-operations/concernId :veneer-panel-plant-operations/concernCategory :veneer-panel-plant-operations/severityLevel :veneer-panel-plant-operations/flaggedTimestamp :veneer-panel-plant-operations/isResolved :veneer-panel-plant-operations/resolutionNotes])
+    (:invariant "A SafetyConcern must have severityLevel in [1, 5]; once isResolved is true, resolutionNotes must be non-empty and no further mutations are p")
+    (:meaning "governed-artifact"))
+
+  (class :veneer-panel-plant-operations/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:veneer-panel-plant-operations/DomainGovernedArtifact])
+    (:primary-key :veneer-panel-plant-operations/orderId)
+    (:required [:veneer-panel-plant-operations/orderId :veneer-panel-plant-operations/destinationRegion :veneer-panel-plant-operations/totalWeightKg :veneer-panel-plant-operations/dispatchDate :veneer-panel-plant-operations/carrierName :veneer-panel-plant-operations/isDelivered])
+    (:invariant "A ShipmentOrder must have totalWeightKg > 0 and a non-null destinationRegion; isDelivered can only be set true after dispatchDate has passed")
+    (:meaning "governed-artifact"))
+
+  (class :veneer-panel-plant-operations/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:veneer-panel-plant-operations/DomainGovernedArtifact])
+    (:primary-key :veneer-panel-plant-operations/entryId)
+    (:required [:veneer-panel-plant-operations/entryId :veneer-panel-plant-operations/actionName :veneer-panel-plant-operations/actorIdentity :veneer-panel-plant-operations/recordedTimestamp :veneer-panel-plant-operations/governorVerdict :veneer-panel-plant-operations/isImmutable])
+    (:invariant "An AuditLedgerEntry is append-only: once recordedTimestamp is set, isImmutable must be true and no property may be modified; governorVerdict")
+    (:meaning "governed-artifact"))
+
+  (relation :veneer-panel-plant-operations/batchProducedOnAsset
+    (:from :veneer-panel-plant-operations/ProductionBatch)
+    (:to :veneer-panel-plant-operations/EquipmentAsset)
+    (:foreign-key :veneer-panel-plant-operations/batchId))
+
+  (relation :veneer-panel-plant-operations/maintenanceScheduledForAsset
+    (:from :veneer-panel-plant-operations/MaintenanceSchedule)
+    (:to :veneer-panel-plant-operations/EquipmentAsset)
+    (:foreign-key :veneer-panel-plant-operations/scheduleId))
+
+  (relation :veneer-panel-plant-operations/safetyConcernRaisedOnAsset
+    (:from :veneer-panel-plant-operations/SafetyConcern)
+    (:to :veneer-panel-plant-operations/EquipmentAsset)
+    (:foreign-key :veneer-panel-plant-operations/concernId))
+
+  (relation :veneer-panel-plant-operations/shipmentContainsBatch
+    (:from :veneer-panel-plant-operations/ShipmentOrder)
+    (:to :veneer-panel-plant-operations/ProductionBatch)
+    (:foreign-key :veneer-panel-plant-operations/orderId))
+
+  (relation :veneer-panel-plant-operations/ledgerRecordsAction
+    (:from :veneer-panel-plant-operations/AuditLedgerEntry)
+    (:to :veneer-panel-plant-operations/ProductionBatch)
+    (:foreign-key :veneer-panel-plant-operations/entryId))
+
+  (action :veneer-panel-plant-operations/log-production-batch
+    (:target :veneer-panel-plant-operations/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new veneer or wood-based panel production batch with grade, thickness, volume, and output-quality data into the plant operations ledger."))
+
+  (action :veneer-panel-plant-operations/schedule-maintenance
+    (:target :veneer-panel-plant-operations/MaintenanceSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Propose a maintenance window for a specific equipment asset, including scope, estimated downtime, and scheduling parameters."))
+
+  (action :veneer-panel-plant-operations/flag-safety-concern
+    (:target :veneer-panel-plant-operations/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a formal safety concern (formaldehyde emission, equipment hazard, fire risk) against a plant asset or production area."))
+
+  (action :veneer-panel-plant-operations/coordinate-shipment
+    (:target :veneer-panel-plant-operations/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update an outbound panel shipment order linking finished batches to a destination and carrier."))
+
+  (action :veneer-panel-plant-operations/resolve-safety-concern
+    (:target :veneer-panel-plant-operations/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a previously flagged safety concern as resolved with resolution notes and append the resolution to the audit ledger."))
+
+  (action :veneer-panel-plant-operations/confirm-maintenance-schedule
+    (:target :veneer-panel-plant-operations/MaintenanceSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Confirm a proposed maintenance schedule, locking the window and updating the target equipment asset's maintenance status."))
+
+)
