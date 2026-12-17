@@ -1,9 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProductionBatch } from './ProductionBatch.js';
-import type { MaintenanceSchedule } from './MaintenanceSchedule.js';
-import type { SafetyConcern } from './SafetyConcern.js';
+import type { Isic1621ConceptNode } from './Isic1621ConceptNode.js';
+import type { Isic1621Receipt } from './Isic1621Receipt.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { BunruiTaikeiScheme } from './BunruiTaikeiScheme.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,49 +18,49 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace EquipmentAsset {
+export namespace Isic1621SchemeEntry {
   export type PropertyKeys =
-    | 'assetId'
-    | 'batchId'
-    | 'concernId'
+    | 'canonicalParentScheme'
+    | 'canonicalTargetId'
+    | 'codebookDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'installDate'
-    | 'isOperational'
-    | 'lastMaintenanceDate'
-    | 'machineType'
-    | 'operationalHours'
-    | 'scheduleId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revisionLabel'
+    | 'schemeCode'
+    | 'schemeEntryId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly affectedAsset: $SingleLinkAccessor<SafetyConcern>;
-    readonly producingAsset: $SingleLinkAccessor<ProductionBatch>;
-    readonly servicedAsset: $SingleLinkAccessor<MaintenanceSchedule>;
+    readonly canonicalScheme: $SingleLinkAccessor<BunruiTaikeiScheme>;
+    readonly conceptNodes: Isic1621ConceptNode.ObjectSet;
+    readonly persistenceReceipts: Isic1621Receipt.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssetId'
+     *   display name: 'CanonicalParentScheme'
      */
-    readonly assetId: $PropType['string'];
+    readonly canonicalParentScheme: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BatchId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly batchId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConcernId'
+     *   display name: 'CodebookDigest'
      */
-    readonly concernId: $PropType['string'] | undefined;
+    readonly codebookDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,39 +88,33 @@ export namespace EquipmentAsset {
     /**
      *   property status: active
      *
-     *   display name: 'InstallDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly installDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastMaintenanceDate'
+     *   display name: 'RevisionLabel'
      */
-    readonly lastMaintenanceDate: $PropType['timestamp'] | undefined;
+    readonly revisionLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MachineType'
+     *   display name: 'SchemeCode'
      */
-    readonly machineType: $PropType['string'] | undefined;
+    readonly schemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperationalHours'
+     *   display name: 'SchemeEntryId'
      */
-    readonly operationalHours: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ScheduleId'
-     */
-    readonly scheduleId: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -135,35 +130,35 @@ export namespace EquipmentAsset {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<EquipmentAsset, EquipmentAsset.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic1621SchemeEntry, Isic1621SchemeEntry.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof EquipmentAsset.Props = keyof EquipmentAsset.Props,
-  > = $Osdk.Instance<EquipmentAsset, OPTIONS, K>;
+    K extends keyof Isic1621SchemeEntry.Props = keyof Isic1621SchemeEntry.Props,
+  > = $Osdk.Instance<Isic1621SchemeEntry, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof EquipmentAsset.Props = keyof EquipmentAsset.Props,
+    K extends keyof Isic1621SchemeEntry.Props = keyof Isic1621SchemeEntry.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface EquipmentAsset extends $ObjectTypeDefinition {
+export interface Isic1621SchemeEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'EquipmentAsset';
-  primaryKeyApiName: 'assetId';
+  apiName: 'Isic1621SchemeEntry';
+  primaryKeyApiName: 'schemeEntryId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: EquipmentAsset.ObjectSet;
-    props: EquipmentAsset.Props;
-    linksType: EquipmentAsset.Links;
-    strictProps: EquipmentAsset.StrictProps;
-    requiredProps: 'assetId';
-    apiName: 'EquipmentAsset';
-    description: 'A plant machine such as a veneer lathe, hot press, or glue spreader, tracked for maintenance and operational status.';
-    displayName: 'Equipment Asset';
+    objectSet: Isic1621SchemeEntry.ObjectSet;
+    props: Isic1621SchemeEntry.Props;
+    linksType: Isic1621SchemeEntry.Links;
+    strictProps: Isic1621SchemeEntry.StrictProps;
+    requiredProps: 'schemeEntryId';
+    apiName: 'Isic1621SchemeEntry';
+    description: 'Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISIC-1621).';
+    displayName: 'ISIC-1621 Scheme Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -171,38 +166,39 @@ export interface EquipmentAsset extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      affectedAsset: $ObjectMetadata.Link<SafetyConcern, false>;
-      producingAsset: $ObjectMetadata.Link<ProductionBatch, false>;
-      servicedAsset: $ObjectMetadata.Link<MaintenanceSchedule, false>;
+      canonicalScheme: $ObjectMetadata.Link<BunruiTaikeiScheme, false>;
+      conceptNodes: $ObjectMetadata.Link<Isic1621ConceptNode, true>;
+      persistenceReceipts: $ObjectMetadata.Link<Isic1621Receipt, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'assetId';
+    primaryKeyApiName: 'schemeEntryId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssetId'
+       *   display name: 'CanonicalParentScheme'
        */
-      assetId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalParentScheme: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BatchId'
+       *   display name: 'CanonicalTargetId'
        */
-      batchId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConcernId'
+       *   display name: 'CodebookDigest'
        */
-      concernId: $PropertyDef<'string', 'nullable', 'single'>;
+      codebookDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,39 +226,33 @@ export interface EquipmentAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InstallDate'
+       *   display name: 'OntologyVerificationState'
        */
-      installDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'RepositoryAnchorId'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastMaintenanceDate'
+       *   display name: 'RevisionLabel'
        */
-      lastMaintenanceDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      revisionLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MachineType'
+       *   display name: 'SchemeCode'
        */
-      machineType: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperationalHours'
+       *   display name: 'SchemeEntryId'
        */
-      operationalHours: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ScheduleId'
-       */
-      scheduleId: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -276,21 +266,21 @@ export interface EquipmentAsset extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.EquipmentAsset';
+    rid: 'ri.Isic1621SchemeEntry';
     status: 'ACTIVE';
-    titleProperty: 'assetId';
+    titleProperty: 'schemeEntryId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const EquipmentAsset = {
+export const Isic1621SchemeEntry = {
   type: 'object',
-  apiName: 'EquipmentAsset',
+  apiName: 'Isic1621SchemeEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'assetId',
+  primaryKeyApiName: 'schemeEntryId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.EquipmentAsset',
+    rid: 'ri.Isic1621SchemeEntry',
   },
-} satisfies EquipmentAsset & { internalDoNotUseMetadata: { rid: string } } as EquipmentAsset;
+} satisfies Isic1621SchemeEntry & { internalDoNotUseMetadata: { rid: string } } as Isic1621SchemeEntry;
